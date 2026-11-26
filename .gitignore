@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+uploads/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+yarn-debug.log*
+*.log
