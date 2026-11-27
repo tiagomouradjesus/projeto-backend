@@ -11,6 +11,52 @@ Para a implementação deste projeto vamo precisar usar as seguintes tecnologias
 - **JWT** para adicionar segurança e limitar o acesso nas rotas de API
 - **JEST** para nos ajudar a testar e manter a qualidade do código
 
+## Documentação da API e arquitetura
+
+- [Especificação OpenAPI](docs/openapi.yaml)
+- [ADR 001 — Arquitetura existente da API](docs/adr/001-architecture-decisions.md)
+
+## Instalação, configuração e execução
+
+Instale as dependências:
+
+```sh
+npm ci
+```
+
+Crie `.env` a partir do exemplo somente se ainda não existir:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Configure `.env` localmente para o ambiente utilizado. Ao executar a API fora
+do Docker Compose, use o endereço alcançável do MySQL nesse ambiente. Não
+compartilhe nem versione valores secretos.
+
+Inicie a API:
+
+```sh
+npm start
+```
+
+Valide o código e execute os testes:
+
+```sh
+npm run lint
+npm test -- --runInBand
+npm run test:coverage -- --coverageDirectory=coverage
+```
+
+Para iniciar a API e o MySQL com Docker Compose ou executar o smoke test k6:
+
+```sh
+docker compose up --build
+k6 run tests/load/smoke.js
+```
+
+Os comandos de Docker Compose e k6 ainda não foram validados neste ambiente.
+
 ## Estrutura de diretório
 ```
 project-root/

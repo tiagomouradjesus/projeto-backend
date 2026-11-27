@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+.github
+node_modules
+coverage
+uploads
+npm-debug.log*
+yarn-debug.log*
+*.log

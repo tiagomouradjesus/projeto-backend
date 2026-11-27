@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Digital Store API
+  version: 1.0.0
+  description: Especificação dos endpoints de health check e consulta de categorias.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Verifica se a API está respondendo
+      responses:
+        '200':
+          description: API disponível.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+              example:
+                status: ok
+  /v1/category/search:
+    get:
+      summary: Consulta categorias
+      description: >-
+        Retorna categorias ordenadas por ID crescente. O parâmetro `fields`
+        projeta os campos da resposta. Quando `limit` é `-1`, retorna todos
+        os resultados e informa `page` como 1, independentemente do parâmetro
+        `page` enviado.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: >-
+            Quantidade de resultados por página; use -1 para solicitar todos
+            os resultados. O padrão é 12.
+          schema:
+            oneOf:
+              - type: integer
+                enum:
+                  - -1
+              - type: integer
+                minimum: 1
+            default: 12
+          example: 12
+        - name: page
+          in: query
+          required: false
+          description: Número da página, começando em 1. O padrão é 1.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 2
+        - name: fields
+          in: query
+          required: false
+          description: >-
+            Lista de campos separados por vírgula. Os nomes aceitos são
+            `id`, `name`, `slug` e `use_in_menu`. Se omitido, todos são
+            selecionados.
+          schema:
+            type: string
+          example: id,name,slug,use_in_menu
+        - name: use_in_menu
+          in: query
+          required: false
+          description: Filtra categorias pela exibição no menu.
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+              - '1'
+              - '0'
+          example: 'true'
+      responses:
+        '200':
+          description: Consulta realizada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategorySearchResult'
+              example:
+                data:
+                  - id: 1
+                    name: Shoes
+                    slug: shoes
+                    use_in_menu: true
+                total: 1
+                limit: 12
+                page: 1
+        '400':
+          description: Um parâmetro de consulta não passou pela validação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  status: 400
+                  message: use_in_menu must be true or false.
+        '500':
+          description: Erro interno ao processar a consulta, incluindo falha de persistência.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  status: 500
+                  message: Internal server error.
+components:
+  schemas:
+    CategorySearchResult:
+      type: object
+      required:
+        - data
+        - total
+        - limit
+        - page
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategorySearchItem'
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          description: -1 representa a consulta sem limite.
+        page:
+          type: integer
+          minimum: 1
+    CategorySearchItem:
+      type: object
+      description: >-
+        Os campos presentes dependem do parâmetro `fields`; sem ele, os quatro
+        campos são selecionados.
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+        slug:
+          type: string
+        use_in_menu:
+          type: boolean
+          nullable: true
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - status
+            - message
+          properties:
+            status:
+              type: integer
+            message:
+              type: string

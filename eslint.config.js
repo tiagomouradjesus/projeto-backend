@@ -25,5 +25,14 @@ module.exports = [
         ...globals.jest
       }
     }
+  },
+  {
+    files: ['tests/load/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        __ENV: 'readonly'
+      }
+    }
   }
 ];
